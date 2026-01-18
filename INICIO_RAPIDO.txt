@@ -1,0 +1,46 @@
+═══════════════════════════════════════════════════════════
+  GUÍA DE INICIO RÁPIDO - BC NOTICIAS
+═══════════════════════════════════════════════════════════
+
+PASO 1: INSTALAR
+───────────────────────────────────────────────────────────
+Abre la terminal en esta carpeta y ejecuta:
+
+    pnpm install
+
+(Espera unos minutos la primera vez)
+
+
+PASO 2: INICIAR
+───────────────────────────────────────────────────────────
+Ejecuta:
+
+    pnpm dev
+
+(Espera a que aparezcan los mensajes "Ready")
+
+
+PASO 3: ABRIR EN NAVEGADOR
+───────────────────────────────────────────────────────────
+Abre tu navegador y visita:
+
+    http://localhost:3000  ← BC Noticias Principal
+    http://localhost:3001  ← BC Radio
+    http://localhost:3002  ← Fundación White
+
+
+PARA DETENER
+───────────────────────────────────────────────────────────
+Presiona:  Ctrl + C  (en la terminal)
+
+
+¿PROBLEMAS?
+───────────────────────────────────────────────────────────
+- Si un puerto está ocupado, cierra otras aplicaciones
+- Si hay errores, ejecuta de nuevo: pnpm install
+- Revisa la terminal para ver mensajes de error
+
+
+═══════════════════════════════════════════════════════════
+¡Listo! El proyecto está corriendo.
+═══════════════════════════════════════════════════════════
