@@ -1,0 +1,78 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id        String   @id @default(uuid())
+  nombre    String
+  email     String   @unique
+  password  String?  // Hasheado
+  rol       String   @default("lector") // lector, editor, admin
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  noticias Noticia[]
+  chats    Chat[]
+
+  @@map("usuarios")
+}
+
+model Noticia {
+  id                  String   @id @default(uuid())
+  titulo              String
+  contenido           String   @db.Text
+  resumen             String?  @db.Text
+  categoria           String
+  autorId             String
+  imagenes            String[] // URLs de imágenes
+  videos              String[] // URLs de videos
+  referencias         String[] // Referencias y anclajes
+  enlacesRelacionados String[] // Enlaces relacionados
+  slug                String   @unique
+  publicado           Boolean  @default(false)
+  vistas              Int      @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  autor Usuario @relation(fields: [autorId], references: [id], onDelete: Cascade)
+
+  @@index([categoria])
+  @@index([createdAt])
+  @@index([slug])
+  @@map("noticias")
+}
+
+model Chat {
+  id        String   @id @default(uuid())
+  userId    String?
+  pregunta  String   @db.Text
+  respuesta String   @db.Text
+  contexto  String?  @db.Text // JSON con contexto de noticias usadas
+  createdAt DateTime @default(now())
+
+  usuario Usuario? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("chats")
+}
+
+model RadioPrograma {
+  id          String   @id @default(uuid())
+  titulo      String
+  descripcion String?  @db.Text
+  horario     String?  // Formato: "Lunes-Viernes 8:00-10:00"
+  activo      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("radio_programas")
+}
