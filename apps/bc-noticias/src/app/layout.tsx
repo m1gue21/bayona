@@ -7,6 +7,7 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 export const metadata: Metadata = {
   title: 'BC Noticias - Noticias de Manizales y Caldas',
   description: 'Plataforma de noticias con inteligencia artificial. Tu fuente de información en Manizales.',
+  keywords: ['noticias', 'manizales', 'caldas', 'colombia', 'local'],
 }
 
 export default function RootLayout({
@@ -15,8 +16,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="es">
-      <body className={inter.variable}>{children}</body>
+    <html lang="es" className={inter.variable}>
+      <body className="font-sans antialiased">{children}</body>
     </html>
   )
 }

@@ -1,126 +1,135 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useMemo } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
-import axios from 'axios'
-import { Noticia, CATEGORIAS, Categoria } from '@bcnoticias/types'
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
+import Header from '@/components/Header'
+import Footer from '@/components/Footer'
+import NewsCard from '@/components/NewsCard'
+import Sidebar from '@/components/Sidebar'
+import { getCategoriaPorSlug, getNoticiasPorCategoria, categorias } from '@/lib/mock-data'
 
 export default function CategoriaPage() {
   const params = useParams()
   const slug = params.slug as string
-  const [noticias, setNoticias] = useState<Noticia[]>([])
-  const [loading, setLoading] = useState(true)
-  const categoria = CATEGORIAS[slug as Categoria]
 
-  useEffect(() => {
-    if (slug) {
-      fetchNoticiasByCategoria(slug)
-    }
-  }, [slug])
-
-  const fetchNoticiasByCategoria = async (categoriaSlug: string) => {
-    try {
-      const response = await axios.get(
-        `${API_URL}/api/noticias/categoria/${categoriaSlug}`
-      )
-      setNoticias(response.data)
-    } catch (error) {
-      console.error('Error fetching noticias:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const categoria = useMemo(() => getCategoriaPorSlug(slug), [slug])
+  const noticiasCat = useMemo(() => getNoticiasPorCategoria(slug), [slug])
 
   if (!categoria) {
     return (
-      <main className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold mb-4">Categoría no encontrada</h1>
-          <Link href="/" className="text-bc-blue hover:underline">
+      <div className="min-h-screen bg-gray-50">
+        <Header />
+        <main className="max-w-7xl mx-auto px-4 py-20 text-center">
+          <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg className="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">Categoría no encontrada</h1>
+          <p className="text-gray-600 mb-6">La categoría que buscas no existe o ha sido eliminada.</p>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-[#004B87] text-white font-semibold rounded-lg hover:bg-blue-800 transition-colors"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
             Volver al inicio
           </Link>
-        </div>
-      </main>
+        </main>
+        <Footer />
+      </div>
     )
   }
 
   return (
-    <main className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-bc-blue text-white py-4 px-6">
-        <div className="container mx-auto flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold flex items-center space-x-2">
-              <span>{categoria.icon}</span>
-              <span>{categoria.nombre}</span>
-            </h1>
-          </div>
-          <Link href="/" className="hover:text-bc-gold transition">
-            ← Volver
-          </Link>
-        </div>
-      </header>
+    <div className="min-h-screen bg-gray-50">
+      <Header />
 
-      {/* Noticias */}
-      <section className="container mx-auto px-6 py-8">
-        {loading ? (
-          <div className="text-center py-20">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-bc-blue"></div>
-            <p className="mt-4 text-gray-600">Cargando noticias...</p>
+      <div className={`bg-gradient-to-r ${categoria.color} text-white py-16`}>
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex items-center gap-2 text-white/70 text-sm mb-4">
+            <Link href="/" className="hover:text-white transition-colors">Inicio</Link>
+            <span>/</span>
+            <span>Categorías</span>
+            <span>/</span>
+            <span className="text-white">{categoria.nombre}</span>
           </div>
-        ) : noticias.length === 0 ? (
-          <div className="text-center py-20">
-            <p className="text-gray-600 text-lg">
-              No hay noticias disponibles en esta categoría.
-            </p>
+          <div className="flex items-center gap-4">
+            <span className="text-5xl">{categoria.icono}</span>
+            <div>
+              <h1 className="text-3xl md:text-4xl font-bold mb-2">{categoria.nombre}</h1>
+              <p className="text-white/80 max-w-2xl">{categoria.descripcion}</p>
+            </div>
+          </div>
+          <div className="mt-6 flex items-center gap-4">
+            <span className="px-3 py-1 bg-white/20 rounded-full text-sm">
+              {noticiasCat.length} {noticiasCat.length === 1 ? 'noticia' : 'noticias'}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 py-4 overflow-x-auto">
+        <div className="flex gap-2 pb-2">
+          {categorias.map((cat) => (
             <Link
-              href="/"
-              className="mt-4 inline-block text-bc-blue hover:underline"
+              key={cat.slug}
+              href={`/categoria/${cat.slug}`}
+              className={`flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                cat.slug === slug
+                  ? 'bg-[#004B87] text-white'
+                  : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
+              }`}
             >
-              Volver al inicio
+              <span>{cat.icono}</span>
+              <span>{cat.nombre}</span>
             </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {noticias.map((noticia) => (
-              <Link
-                key={noticia.id}
-                href={`/noticia/${noticia.slug}`}
-                className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition"
-              >
-                {noticia.imagenes && noticia.imagenes.length > 0 && (
-                  <div className="h-48 bg-gray-200 relative">
-                    <img
-                      src={noticia.imagenes[0]}
-                      alt={noticia.titulo}
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none'
-                      }}
-                    />
+          ))}
+        </div>
+      </div>
+
+      <main className="max-w-7xl mx-auto px-4 py-8">
+        <div className="grid lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2">
+            {noticiasCat.length === 0 ? (
+              <div className="bg-white rounded-xl p-12 text-center">
+                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <span className="text-3xl">{categoria.icono}</span>
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">No hay noticias aún</h3>
+                <p className="text-gray-600 mb-6">Pronto tendremos contenido en esta categoría.</p>
+                <Link
+                  href="/noticias"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#004B87] text-white font-medium rounded-lg hover:bg-blue-800 transition-colors"
+                >
+                  Ver todas las noticias
+                </Link>
+              </div>
+            ) : (
+              <>
+                {noticiasCat[0] && (
+                  <div className="mb-8">
+                    <NewsCard noticia={noticiasCat[0]} variant="featured" />
                   </div>
                 )}
-                <div className="p-6">
-                  <h2 className="text-xl font-bold text-gray-900 mb-2 line-clamp-2">
-                    {noticia.titulo}
-                  </h2>
-                  {noticia.resumen && (
-                    <p className="text-gray-600 text-sm mb-4 line-clamp-3">
-                      {noticia.resumen}
-                    </p>
-                  )}
-                  <div className="text-xs text-gray-500">
-                    {new Date(noticia.createdAt).toLocaleDateString('es-CO')}
-                  </div>
+                <div className="grid sm:grid-cols-2 gap-6">
+                  {noticiasCat.slice(1).map((noticia) => (
+                    <NewsCard key={noticia.id} noticia={noticia} />
+                  ))}
                 </div>
-              </Link>
-            ))}
+              </>
+            )}
           </div>
-        )}
-      </section>
-    </main>
+
+          <div className="hidden lg:block">
+            <Sidebar />
+          </div>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
   )
 }

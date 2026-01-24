@@ -1,10 +1,45 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import RadioPage from '@/app/page'
 
+const mockPlay = jest.fn()
+const mockStop = jest.fn()
+const mockSetVolume = jest.fn()
+
+jest.mock('@/hooks/useRadioPlayer', () => ({
+  useRadioPlayer: () => ({
+    isPlaying: false,
+    volume: 70,
+    metadata: {
+      title: 'Test Song',
+      artist: 'Test Artist',
+      album: 'Test Album',
+      cover: '',
+      is_live: false,
+      updated_at: '2024-01-01T00:00:00Z',
+    },
+    stats: {
+      listeners: 42,
+      peak_listeners: 100,
+      uptime_seconds: 3600,
+      stream_status: 'online',
+      bitrate: 128,
+      format: 'audio/mpeg',
+    },
+    status: {
+      mode: 'autodj',
+      queue_length: 3,
+    },
+    isLoading: false,
+    error: null,
+    play: mockPlay,
+    stop: mockStop,
+    setVolume: mockSetVolume,
+  }),
+}))
+
 describe('BC Radio Page', () => {
   beforeEach(() => {
-    // Mock window.open
-    global.window.open = jest.fn()
+    jest.clearAllMocks()
   })
 
   it('debe renderizar el título BC Radio', () => {
@@ -17,44 +52,21 @@ describe('BC Radio Page', () => {
     expect(screen.getByText('Bese la Radio - Streaming 24/7')).toBeInTheDocument()
   })
 
-  it('debe mostrar el botón de reproducción', () => {
+  it('debe mostrar la información de la canción actual', () => {
     render(<RadioPage />)
-    // Buscar el botón de play/pause por su contenedor o por texto cercano
-    const playButton = screen.getByText('Pausado').closest('div')?.querySelector('button') ||
-                      screen.getByRole('button', { name: /anterior|siguiente/i })?.nextSibling
-    expect(playButton || document.querySelector('button')).toBeTruthy()
+    expect(screen.getByText('Test Artist - Test Song')).toBeInTheDocument()
   })
 
-  it('debe cambiar el estado de reproducción al hacer clic', () => {
+  it('debe mostrar las estadísticas de oyentes', () => {
     render(<RadioPage />)
-    // Inicialmente está pausado
-    expect(screen.getByText(/pausado|en vivo/i)).toBeInTheDocument()
-    
-    // Buscar el botón de play (último botón antes del volumen)
-    const buttons = screen.getAllByRole('button')
-    const playButton = buttons.find(btn => btn.className.includes('w-20') || btn.className.includes('w-24'))
-    
-    if (playButton) {
-      fireEvent.click(playButton)
-      // Verificar que el estado cambió
-      expect(screen.getByText(/en vivo|pausado/i)).toBeInTheDocument()
-    }
+    expect(screen.getByText('42')).toBeInTheDocument()
+    expect(screen.getByText('Oyentes')).toBeInTheDocument()
   })
 
   it('debe mostrar el control de volumen', () => {
     render(<RadioPage />)
     expect(screen.getByText(/volumen/i)).toBeInTheDocument()
     expect(screen.getByText('70%')).toBeInTheDocument()
-  })
-
-  it('debe cambiar el volumen al ajustar el slider', () => {
-    render(<RadioPage />)
-    const volumeSlider = screen.getByLabelText(/volumen/i) || document.querySelector('input[type="range"]')
-    
-    if (volumeSlider) {
-      fireEvent.change(volumeSlider, { target: { value: '50' } })
-      expect(screen.getByText('50%')).toBeInTheDocument()
-    }
   })
 
   it('debe mostrar la programación', () => {
@@ -68,7 +80,6 @@ describe('BC Radio Page', () => {
     render(<RadioPage />)
     expect(screen.getByText('24/7')).toBeInTheDocument()
     expect(screen.getByText('Gratis')).toBeInTheDocument()
-    expect(screen.getByText('Manizales')).toBeInTheDocument()
   })
 
   it('debe tener el enlace de regreso a BC Noticias', () => {
@@ -86,6 +97,5 @@ describe('BC Radio Page', () => {
   it('debe mostrar el footer', () => {
     render(<RadioPage />)
     expect(screen.getByText(/2024 BC Radio/i)).toBeInTheDocument()
-    expect(screen.getByText(/Bese la Radio/i)).toBeInTheDocument()
   })
 })

@@ -1,213 +1,622 @@
 'use client'
 
-import { useState } from 'react'
-import Link from 'next/link'
+import { motion } from 'framer-motion'
+import Header from '@/components/Header'
+import Footer from '@/components/Footer'
+import RadioPlayer from '@/components/RadioPlayer'
+import { useRadioPlayer } from '@/hooks/useRadioPlayer'
+
+const programacion = [
+  { hora: '06:00 - 09:00', programa: 'Buenos Días Manizales', locutor: 'Carlos Restrepo', icono: '☀️' },
+  { hora: '09:00 - 12:00', programa: 'Mañana Activa', locutor: 'María González', icono: '🎵' },
+  { hora: '12:00 - 14:00', programa: 'Mediodía Informativo', locutor: 'Andrés Mejía', icono: '📰' },
+  { hora: '14:00 - 17:00', programa: 'Tarde Musical', locutor: 'Laura Díaz', icono: '🎶' },
+  { hora: '17:00 - 19:00', programa: 'Noticias de la Tarde', locutor: 'Felipe Castro', icono: '📻' },
+  { hora: '19:00 - 22:00', programa: 'Noche Tropical', locutor: 'Sandra López', icono: '🌙' },
+  { hora: '22:00 - 06:00', programa: 'AutoDJ - Música 24/7', locutor: 'Sistema Automático', icono: '🤖' },
+]
+
+const fadeInUp = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.5 }
+}
+
+const staggerContainer = {
+  animate: {
+    transition: {
+      staggerChildren: 0.1
+    }
+  }
+}
 
 export default function RadioPage() {
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [currentTrack, setCurrentTrack] = useState('BC Radio Online - Streaming 24/7')
-  const [volume, setVolume] = useState(70)
+  const {
+    isPlaying,
+    volume,
+    metadata,
+    stats,
+    isLoading,
+    play,
+    stop,
+    setVolume,
+  } = useRadioPlayer()
 
-  const togglePlay = () => {
-    setIsPlaying(!isPlaying)
-    // Aquí se integrará el streaming real
+  const formatTrackInfo = () => {
+    if (isLoading) return 'Cargando...'
+    if (!metadata) return 'BC Radio Online'
+    if (metadata.artist && metadata.title) {
+      return `${metadata.artist} - ${metadata.title}`
+    }
+    if (metadata.title) return metadata.title
+    return 'BC Radio Online'
   }
 
+  const isLive = metadata?.is_live ?? false
+  const listeners = stats?.listeners ?? 0
+  const streamOnline = stats?.stream_status === 'online'
+
   return (
-    <main className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
-      {/* Header - Alineado con BC Noticias */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-md border-b border-gray-200">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-bc-blue to-blue-700 rounded-lg flex items-center justify-center shadow-lg">
-                <span className="text-white text-xl">📻</span>
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-bc-blue to-blue-600 bg-clip-text text-transparent">
-                  BC Radio
-                </h1>
-                <p className="text-xs text-gray-500 font-medium">Bese la Radio - Streaming 24/7</p>
-              </div>
-            </div>
-            <nav>
-              <Link 
-                href="/" 
-                className="px-4 py-2 rounded-lg text-gray-700 hover:bg-bc-blue hover:text-white transition-all duration-200 font-medium text-sm"
-              >
-                ← Volver a BC Noticias
-              </Link>
-            </nav>
-          </div>
+    <div className="min-h-screen bg-gray-50">
+      <Header listeners={listeners} isOnline={streamOnline} />
+
+      <section className="relative bg-gradient-to-br from-[#004B87] via-[#003d6e] to-[#002a4d] text-white py-20 md:py-32 overflow-hidden">
+        {/* Patrón de puntos de fondo */}
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.15'%3E%3Ccircle cx='30' cy='30' r='1.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+          }}></div>
         </div>
-      </header>
 
-      {/* Hero Section - Estilo BC Noticias */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-bc-blue via-blue-700 to-blue-900 text-white py-20 px-6">
-        <div className="absolute inset-0 opacity-20" style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-        }}></div>
-        <div className="container mx-auto relative z-10 text-center">
-          <div className="max-w-4xl mx-auto">
-            <div className="inline-block mb-6 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full border border-white/30">
-              <span className="text-sm font-semibold">Streaming en vivo desde Manizales</span>
-            </div>
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-6 leading-tight">
-              Tu Radio en Línea
-              <span className="block text-bc-gold mt-2">24 Horas al Día</span>
-            </h2>
-            <p className="text-xl md:text-2xl mb-8 text-gray-100 font-light max-w-2xl mx-auto">
-              Escucha BC Radio desde cualquier lugar. Noticias, música y entretenimiento 
-              para toda Caldas.
-            </p>
-          </div>
+        {/* Orbes animados principales */}
+        <motion.div
+          className="absolute -top-32 -left-32 w-96 h-96 bg-[#FFD700]/25 rounded-full blur-3xl"
+          animate={{ scale: [1, 1.3, 1], opacity: [0.2, 0.35, 0.2] }}
+          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="absolute -bottom-32 -right-32 w-[500px] h-[500px] bg-cyan-400/15 rounded-full blur-3xl"
+          animate={{ scale: [1.2, 1, 1.2], opacity: [0.1, 0.2, 0.1] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="absolute top-1/2 left-1/4 w-64 h-64 bg-purple-500/15 rounded-full blur-3xl"
+          animate={{ scale: [1, 1.4, 1], x: [-20, 20, -20] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="absolute top-20 right-1/3 w-48 h-48 bg-pink-500/10 rounded-full blur-3xl"
+          animate={{ y: [-30, 30, -30], opacity: [0.1, 0.2, 0.1] }}
+          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+        />
+
+        {/* Disco de vinilo grande giratorio - izquierda */}
+        <motion.div
+          className="absolute -left-20 top-1/2 -translate-y-1/2 w-80 h-80 opacity-[0.08]"
+          animate={{ rotate: 360 }}
+          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+        >
+          <svg viewBox="0 0 200 200" className="w-full h-full">
+            <circle cx="100" cy="100" r="98" fill="none" stroke="white" strokeWidth="2" />
+            <circle cx="100" cy="100" r="85" fill="none" stroke="white" strokeWidth="1" />
+            <circle cx="100" cy="100" r="70" fill="none" stroke="white" strokeWidth="0.5" />
+            <circle cx="100" cy="100" r="55" fill="none" stroke="white" strokeWidth="0.5" />
+            <circle cx="100" cy="100" r="40" fill="none" stroke="white" strokeWidth="0.5" />
+            <circle cx="100" cy="100" r="25" fill="none" stroke="white" strokeWidth="1" />
+            <circle cx="100" cy="100" r="12" fill="white" />
+          </svg>
+        </motion.div>
+
+        {/* Disco de vinilo mediano - derecha */}
+        <motion.div
+          className="absolute -right-10 bottom-10 w-56 h-56 opacity-[0.06]"
+          animate={{ rotate: -360 }}
+          transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+        >
+          <svg viewBox="0 0 200 200" className="w-full h-full">
+            <circle cx="100" cy="100" r="98" fill="none" stroke="white" strokeWidth="2" />
+            <circle cx="100" cy="100" r="80" fill="none" stroke="white" strokeWidth="1" />
+            <circle cx="100" cy="100" r="60" fill="none" stroke="white" strokeWidth="0.5" />
+            <circle cx="100" cy="100" r="40" fill="none" stroke="white" strokeWidth="0.5" />
+            <circle cx="100" cy="100" r="15" fill="white" />
+          </svg>
+        </motion.div>
+
+        {/* Notas musicales flotantes */}
+        <motion.div
+          className="absolute top-16 left-[15%] text-6xl opacity-[0.12]"
+          animate={{ y: [-10, 15, -10], rotate: [-15, 15, -15], opacity: [0.08, 0.15, 0.08] }}
+          transition={{ duration: 4, repeat: Infinity }}
+        >
+          🎵
+        </motion.div>
+        <motion.div
+          className="absolute top-32 right-[20%] text-5xl opacity-[0.10]"
+          animate={{ y: [10, -15, 10], rotate: [10, -10, 10], opacity: [0.06, 0.12, 0.06] }}
+          transition={{ duration: 5, repeat: Infinity, delay: 0.5 }}
+        >
+          🎶
+        </motion.div>
+        <motion.div
+          className="absolute bottom-32 left-[25%] text-4xl opacity-[0.10]"
+          animate={{ y: [-8, 12, -8], x: [-5, 5, -5], opacity: [0.08, 0.14, 0.08] }}
+          transition={{ duration: 4.5, repeat: Infinity, delay: 1 }}
+        >
+          🎧
+        </motion.div>
+        <motion.div
+          className="absolute top-1/2 right-[10%] text-5xl opacity-[0.08]"
+          animate={{ y: [5, -10, 5], rotate: [-5, 20, -5] }}
+          transition={{ duration: 5.5, repeat: Infinity, delay: 0.8 }}
+        >
+          🎤
+        </motion.div>
+        <motion.div
+          className="absolute bottom-20 right-[30%] text-4xl opacity-[0.10]"
+          animate={{ y: [-12, 8, -12], rotate: [5, -15, 5] }}
+          transition={{ duration: 4, repeat: Infinity, delay: 1.5 }}
+        >
+          📻
+        </motion.div>
+        <motion.div
+          className="absolute top-40 left-[40%] text-3xl opacity-[0.08]"
+          animate={{ y: [8, -8, 8], x: [5, -5, 5] }}
+          transition={{ duration: 3.5, repeat: Infinity, delay: 2 }}
+        >
+          🎹
+        </motion.div>
+
+        {/* Ondas de sonido expandiéndose - izquierda */}
+        <div className="absolute left-10 top-1/2 -translate-y-1/2 opacity-[0.08]">
+          {[0, 0.4, 0.8, 1.2].map((delay, i) => (
+            <motion.div
+              key={i}
+              className="absolute w-32 h-32 border-2 border-white rounded-full"
+              style={{ left: -64, top: -64 }}
+              animate={{ scale: [1, 3], opacity: [0.4, 0] }}
+              transition={{ duration: 3, repeat: Infinity, delay }}
+            />
+          ))}
         </div>
-        <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-gray-50 to-transparent"></div>
-      </section>
 
-      {/* Player Section - Minimalista y Moderno */}
-      <section className="py-16 px-6 -mt-10">
-        <div className="container mx-auto max-w-4xl">
-          <div className="bg-white rounded-3xl shadow-2xl border border-gray-200 p-8 md:p-12">
-            {/* Radio Logo Minimalista */}
-            <div className="flex justify-center mb-8">
-              <div className="relative">
-                <div className={`w-48 h-48 md:w-64 md:h-64 bg-gradient-to-br from-bc-blue via-blue-600 to-blue-800 rounded-full flex items-center justify-center shadow-xl transform transition-transform duration-300 ${isPlaying ? 'scale-105' : ''}`}>
-                  <span className="text-6xl md:text-8xl">📻</span>
-                </div>
-                {isPlaying && (
-                  <div className="absolute inset-0 rounded-full border-4 border-bc-gold animate-ping opacity-50"></div>
-                )}
-              </div>
-            </div>
+        {/* Ondas de sonido expandiéndose - derecha */}
+        <div className="absolute right-20 top-1/3 opacity-[0.06]">
+          {[0, 0.5, 1].map((delay, i) => (
+            <motion.div
+              key={i}
+              className="absolute w-24 h-24 border border-white rounded-full"
+              style={{ left: -48, top: -48 }}
+              animate={{ scale: [1, 2.5], opacity: [0.3, 0] }}
+              transition={{ duration: 2.5, repeat: Infinity, delay }}
+            />
+          ))}
+        </div>
 
-            {/* Track Info */}
-            <div className="text-center mb-8">
-              <h3 className="text-2xl md:text-3xl font-bold mb-2 text-gray-900">
-                {currentTrack}
-              </h3>
-              <p className="text-gray-600 mb-4">Manizales, Caldas - Colombia</p>
-              
-              {/* Status Badge Minimalista */}
-              <div className="inline-flex items-center space-x-2 px-4 py-2 bg-gray-100 rounded-full">
-                <div className={`w-2 h-2 rounded-full ${isPlaying ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`}></div>
-                <span className="text-sm font-medium text-gray-700">
-                  {isPlaying ? 'En Vivo' : 'Pausado'}
+        {/* Barras de ecualizador - izquierda */}
+        <div className="absolute left-[8%] bottom-24 flex items-end gap-1.5 opacity-20">
+          {[0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6].map((delay, i) => (
+            <motion.div
+              key={i}
+              className="w-2 bg-[#FFD700] rounded-full"
+              animate={{ height: [12, 40, 20, 50, 12] }}
+              transition={{ duration: 1.5, repeat: Infinity, delay }}
+            />
+          ))}
+        </div>
+
+        {/* Barras de ecualizador - derecha */}
+        <div className="absolute right-[8%] top-24 flex items-end gap-1.5 opacity-15">
+          {[0.3, 0.2, 0.1, 0, 0.4, 0.5].map((delay, i) => (
+            <motion.div
+              key={i}
+              className="w-1.5 bg-white rounded-full"
+              animate={{ height: [8, 30, 15, 35, 8] }}
+              transition={{ duration: 1.2, repeat: Infinity, delay }}
+            />
+          ))}
+        </div>
+
+        {/* Líneas de frecuencia decorativas */}
+        <div className="absolute bottom-0 left-0 right-0 h-24 opacity-[0.05] overflow-hidden">
+          <svg viewBox="0 0 1200 100" className="w-full h-full" preserveAspectRatio="none">
+            <motion.path
+              d="M0 50 Q 150 20, 300 50 T 600 50 T 900 50 T 1200 50"
+              fill="none"
+              stroke="white"
+              strokeWidth="2"
+              animate={{ d: [
+                "M0 50 Q 150 20, 300 50 T 600 50 T 900 50 T 1200 50",
+                "M0 50 Q 150 80, 300 50 T 600 50 T 900 50 T 1200 50",
+                "M0 50 Q 150 20, 300 50 T 600 50 T 900 50 T 1200 50"
+              ]}}
+              transition={{ duration: 3, repeat: Infinity }}
+            />
+            <motion.path
+              d="M0 60 Q 200 30, 400 60 T 800 60 T 1200 60"
+              fill="none"
+              stroke="white"
+              strokeWidth="1"
+              animate={{ d: [
+                "M0 60 Q 200 30, 400 60 T 800 60 T 1200 60",
+                "M0 60 Q 200 90, 400 60 T 800 60 T 1200 60",
+                "M0 60 Q 200 30, 400 60 T 800 60 T 1200 60"
+              ]}}
+              transition={{ duration: 4, repeat: Infinity, delay: 0.5 }}
+            />
+          </svg>
+        </div>
+
+        {/* Partículas brillantes */}
+        {[...Array(8)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute w-1 h-1 bg-white rounded-full"
+            style={{
+              left: `${15 + i * 10}%`,
+              top: `${20 + (i % 3) * 25}%`,
+            }}
+            animate={{
+              opacity: [0, 0.8, 0],
+              scale: [0.5, 1.5, 0.5],
+            }}
+            transition={{
+              duration: 2 + i * 0.3,
+              repeat: Infinity,
+              delay: i * 0.4,
+            }}
+          />
+        ))}
+
+        <div className="max-w-7xl mx-auto px-4 relative z-10">
+          <motion.div
+            className="text-center max-w-3xl mx-auto"
+            initial="initial"
+            animate="animate"
+            variants={staggerContainer}
+          >
+            <motion.div
+              className="flex justify-center mb-8"
+              variants={fadeInUp}
+            >
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full border border-white/20">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${streamOnline ? 'bg-green-400' : 'bg-red-400'} opacity-75`}></span>
+                  <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${streamOnline ? 'bg-green-500' : 'bg-red-500'}`}></span>
+                </span>
+                <span className="text-sm font-medium text-white">
+                  {isLive ? 'DJ en vivo ahora' : 'Streaming 24/7'}
                 </span>
               </div>
-            </div>
+            </motion.div>
 
-            {/* Controls Minimalistas */}
-            <div className="flex justify-center items-center space-x-6 mb-10">
-              <button 
-                className="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-gray-700 transition-colors"
-                title="Anterior"
-              >
-                <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M8.445 14.832A1 1 0 0010 14v-2.798l5.445 3.63A1 1 0 0017 14V6a1 1 0 00-1.555-.832L10 8.798V6a1 1 0 00-1.555-.832l-6 4a1 1 0 000 1.664l6 4z"/>
-                </svg>
-              </button>
-              
-              <button
-                onClick={togglePlay}
-                className="w-20 h-20 md:w-24 md:h-24 bg-gradient-to-br from-bc-blue to-blue-700 text-white rounded-full flex items-center justify-center shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95"
-              >
-                {isPlaying ? (
-                  <svg className="w-10 h-10 md:w-12 md:h-12" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd"/>
-                  </svg>
-                ) : (
-                  <svg className="w-10 h-10 md:w-12 md:h-12 ml-1" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clipRule="evenodd"/>
-                  </svg>
-                )}
-              </button>
-              
-              <button 
-                className="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-gray-700 transition-colors"
-                title="Siguiente"
-              >
-                <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M4.555 5.168A1 1 0 003 6v8a1 1 0 001.555.832L10 11.202V14a1 1 0 001.555.832l6-4a1 1 0 000-1.664l-6-4A1 1 0 0011 6v2.798l-5.445-3.63z"/>
-                </svg>
-              </button>
-            </div>
+            <motion.div
+              className="relative mb-6"
+              variants={fadeInUp}
+            >
+              {/* Glow effect behind title */}
+              <motion.div
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-32 bg-[#FFD700]/30 blur-3xl rounded-full"
+                animate={{ opacity: [0.3, 0.5, 0.3], scale: [1, 1.2, 1] }}
+                transition={{ duration: 3, repeat: Infinity }}
+              />
+              <h1 className="relative text-5xl md:text-6xl lg:text-8xl font-black tracking-tight">
+                <span className="bg-gradient-to-r from-white via-white to-[#FFD700] bg-clip-text text-transparent drop-shadow-2xl">
+                  BC Radio
+                </span>
+              </h1>
+            </motion.div>
 
-            {/* Volume Control Minimalista */}
-            <div className="max-w-md mx-auto">
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm font-medium text-gray-700">Volumen</label>
-                <span className="text-sm font-bold text-gray-900">{volume}%</span>
-              </div>
-              <div className="relative">
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  value={volume}
-                  onChange={(e) => setVolume(Number(e.target.value))}
-                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-bc-blue"
-                  style={{
-                    background: `linear-gradient(to right, #004B87 0%, #004B87 ${volume}%, #e5e7eb ${volume}%, #e5e7eb 100%)`
-                  }}
+            <motion.div
+              className="flex items-center justify-center gap-3 mb-6"
+              variants={fadeInUp}
+            >
+              <motion.div
+                className="h-px w-12 bg-gradient-to-r from-transparent to-[#FFD700]"
+                animate={{ width: [48, 64, 48] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              />
+              <p className="text-xl md:text-2xl text-[#FFD700] font-semibold tracking-wide">
+                La voz de Manizales
+              </p>
+              <motion.div
+                className="h-px w-12 bg-gradient-to-l from-transparent to-[#FFD700]"
+                animate={{ width: [48, 64, 48] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              />
+            </motion.div>
+
+            <motion.p
+              className="text-lg md:text-xl text-white/85 mb-10 max-w-2xl mx-auto leading-relaxed"
+              variants={fadeInUp}
+            >
+              Música, noticias y entretenimiento las 24 horas. Conecta con la mejor señal del eje cafetero.
+            </motion.p>
+
+            <motion.div
+              className="flex flex-wrap justify-center gap-4 items-center"
+              variants={fadeInUp}
+            >
+              <motion.button
+                onClick={isPlaying ? stop : play}
+                className="group relative inline-flex items-center gap-3 px-10 py-5 bg-gradient-to-r from-[#FFD700] to-amber-400 text-gray-900 font-bold text-lg rounded-2xl shadow-xl shadow-amber-500/30"
+                whileHover={{ scale: 1.05, boxShadow: "0 25px 35px -5px rgba(255, 215, 0, 0.4)" }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <motion.div
+                  className="absolute inset-0 bg-gradient-to-r from-amber-400 to-[#FFD700] rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"
                 />
-              </div>
-            </div>
-          </div>
+                {isPlaying ? (
+                  <>
+                    <motion.svg
+                      className="w-7 h-7 relative z-10"
+                      fill="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
+                    </motion.svg>
+                    <span className="relative z-10">Pausar</span>
+                  </>
+                ) : (
+                  <>
+                    <motion.svg
+                      className="w-7 h-7 relative z-10"
+                      fill="currentColor"
+                      viewBox="0 0 24 24"
+                      animate={{ scale: [1, 1.2, 1] }}
+                      transition={{ duration: 1, repeat: Infinity }}
+                    >
+                      <path d="M8 5v14l11-7z" />
+                    </motion.svg>
+                    <span className="relative z-10">Escuchar ahora</span>
+                  </>
+                )}
+              </motion.button>
 
-          {/* Info Cards - Minimalistas */}
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { icon: '⏰', title: '24/7', description: 'Streaming continuo sin interrupciones' },
-              { icon: '🆓', title: 'Gratis', description: 'Sin costo, sin suscripciones' },
-              { icon: '📍', title: 'Manizales', description: 'Desde tu ciudad para el mundo' },
-            ].map((item, idx) => (
-              <div key={idx} className="bg-white rounded-2xl p-6 shadow-lg border border-gray-200 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-                <div className="text-4xl mb-3 text-center">{item.icon}</div>
-                <h3 className="font-bold text-xl mb-2 text-center text-gray-900">{item.title}</h3>
-                <p className="text-gray-600 text-sm text-center">{item.description}</p>
-              </div>
-            ))}
-          </div>
+              <motion.a
+                href="#programacion"
+                className="inline-flex items-center gap-2 px-8 py-5 bg-white/10 backdrop-blur-md text-white font-bold rounded-2xl border border-white/25 hover:bg-white/20 transition-colors"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Ver programación
+              </motion.a>
 
-          {/* Programación - Minimalista */}
-          <div className="mt-12 bg-white rounded-2xl shadow-lg border border-gray-200 p-8">
-            <h3 className="text-2xl font-bold mb-6 text-center text-gray-900">Programación</h3>
-            <div className="space-y-3">
-              {[
-                { hora: '06:00 - 10:00', programa: 'Buenos Días Manizales' },
-                { hora: '10:00 - 14:00', programa: 'Mediodía Informativo' },
-                { hora: '14:00 - 18:00', programa: 'Tarde de Noticias' },
-                { hora: '18:00 - 22:00', programa: 'Noche Informativa' },
-              ].map((item, idx) => (
-                <div key={idx} className="flex justify-between items-center p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors border border-gray-200">
-                  <div>
-                    <p className="font-semibold text-gray-900">{item.programa}</p>
-                    <p className="text-sm text-gray-600">{item.hora}</p>
-                  </div>
-                  <div className="w-2 h-2 bg-bc-blue rounded-full"></div>
-                </div>
-              ))}
-            </div>
-          </div>
+              <motion.div
+                className="flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full border border-white/20"
+                whileHover={{ scale: 1.05 }}
+              >
+                <span className="text-white/70 text-sm">98.5</span>
+                <span className="text-white font-bold">FM</span>
+              </motion.div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Footer - Alineado con BC Noticias */}
-      <footer className="bg-white border-t border-gray-200 py-12 px-6 mt-20">
-        <div className="container mx-auto text-center max-w-4xl">
-          <div className="flex items-center justify-center space-x-3 mb-4">
-            <div className="w-10 h-10 bg-gradient-to-br from-bc-blue to-blue-700 rounded-lg flex items-center justify-center shadow-lg">
-              <span className="text-white">📻</span>
-            </div>
-            <h3 className="text-xl font-bold text-gray-900">BC Radio</h3>
+      <main className="max-w-7xl mx-auto px-4 py-12">
+        <motion.div
+          className="grid lg:grid-cols-3 gap-8"
+          id="reproductor"
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
+          <div className="lg:col-span-2">
+            <RadioPlayer
+              isPlaying={isPlaying}
+              volume={volume}
+              trackInfo={formatTrackInfo()}
+              albumCover={metadata?.cover}
+              isLive={isLive}
+              onPlay={play}
+              onStop={stop}
+              onVolumeChange={setVolume}
+            />
+
+            {stats && (
+              <motion.div
+                className="mt-6 grid grid-cols-3 gap-4"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+              >
+                {[
+                  { value: stats.listeners, label: 'Oyentes ahora' },
+                  { value: stats.peak_listeners, label: 'Máximo hoy' },
+                  { value: stats.bitrate, label: 'kbps calidad' },
+                ].map((stat, i) => (
+                  <motion.div
+                    key={i}
+                    className="bg-white rounded-xl p-5 shadow-sm text-center border border-gray-100"
+                    whileHover={{ y: -5, boxShadow: "0 10px 25px -5px rgba(0, 75, 135, 0.1)" }}
+                    transition={{ type: "spring", stiffness: 300 }}
+                  >
+                    <p className="text-3xl font-bold text-[#004B87]">{stat.value}</p>
+                    <p className="text-sm text-gray-500 mt-1">{stat.label}</p>
+                  </motion.div>
+                ))}
+              </motion.div>
+            )}
           </div>
-          <p className="text-gray-600 mb-2">Bese la Radio - Una señal que nunca duerme</p>
-          <p className="text-gray-500 text-sm">
-            &copy; 2024 BC Radio. Todos los derechos reservados.
-          </p>
-        </div>
-      </footer>
-    </main>
+
+          <motion.div
+            className="space-y-6"
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+          >
+            <motion.div
+              className="bg-white rounded-xl p-6 shadow-sm border border-gray-100"
+              whileHover={{ y: -3, boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1)" }}
+            >
+              <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <svg className="w-5 h-5 text-[#004B87]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Sobre BC Radio
+              </h3>
+              <p className="text-gray-600 text-sm leading-relaxed">
+                BC Radio es la estación de radio online de Manizales, Caldas. Transmitimos las 24 horas del día con la mejor música, noticias locales y entretenimiento para toda la región del eje cafetero.
+              </p>
+            </motion.div>
+
+            <motion.div
+              className="bg-gradient-to-r from-[#004B87] to-[#003366] rounded-xl p-6 text-white overflow-hidden relative"
+              whileHover={{ scale: 1.02 }}
+              transition={{ type: "spring", stiffness: 300 }}
+            >
+              <div className="absolute -right-8 -bottom-8 w-32 h-32 bg-white/10 rounded-full blur-2xl" />
+              <h3 className="font-bold mb-3 flex items-center gap-2 relative z-10">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+                </svg>
+                BC Noticias
+              </h3>
+              <p className="text-white/80 text-sm mb-4 relative z-10">
+                Mantente informado con las últimas noticias de Manizales y Caldas.
+              </p>
+              <motion.a
+                href="http://localhost:3000"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#FFD700] text-gray-900 font-semibold rounded-lg text-sm relative z-10"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                Ir a Noticias
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </motion.a>
+            </motion.div>
+
+            <motion.div
+              className="bg-white rounded-xl p-6 shadow-sm border border-gray-100"
+              whileHover={{ y: -3, boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1)" }}
+            >
+              <h3 className="font-bold text-gray-900 mb-4">Características</h3>
+              <div className="space-y-3">
+                {[
+                  { icon: '⏰', text: 'Streaming 24/7' },
+                  { icon: '🆓', text: 'Totalmente gratis' },
+                  { icon: '📱', text: 'Compatible con todos los dispositivos' },
+                  { icon: '🎵', text: 'Alta calidad de audio' },
+                ].map((item, i) => (
+                  <motion.div
+                    key={i}
+                    className="flex items-center gap-3 text-sm text-gray-600"
+                    initial={{ opacity: 0, x: -10 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: i * 0.1 }}
+                  >
+                    <span className="text-lg">{item.icon}</span>
+                    <span>{item.text}</span>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        </motion.div>
+
+        <section className="mt-16" id="programacion">
+          <motion.div
+            className="text-center mb-8"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <h2 className="text-3xl font-bold text-gray-900 mb-2">Programación</h2>
+            <p className="text-gray-600">Conoce nuestra parrilla de programas diarios</p>
+          </motion.div>
+
+          <motion.div
+            className="grid md:grid-cols-2 lg:grid-cols-3 gap-4"
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+            variants={staggerContainer}
+          >
+            {programacion.map((item, idx) => (
+              <motion.div
+                key={idx}
+                className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 group cursor-pointer"
+                variants={fadeInUp}
+                whileHover={{
+                  y: -5,
+                  boxShadow: "0 20px 25px -5px rgba(0, 75, 135, 0.1)",
+                  borderColor: "#004B87"
+                }}
+              >
+                <div className="flex items-start gap-4">
+                  <motion.div
+                    className="w-12 h-12 bg-gradient-to-br from-[#004B87]/10 to-[#004B87]/5 rounded-xl flex items-center justify-center text-2xl"
+                    whileHover={{ scale: 1.1, rotate: 5 }}
+                  >
+                    {item.icono}
+                  </motion.div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-gray-900 group-hover:text-[#004B87] transition-colors">{item.programa}</h3>
+                    <p className="text-sm text-gray-500">{item.locutor}</p>
+                    <p className="text-xs text-[#004B87] font-medium mt-1">{item.hora}</p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
+        </section>
+
+        <motion.section
+          className="mt-16"
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
+          <motion.div
+            className="bg-gradient-to-r from-[#004B87] to-[#003366] rounded-2xl p-8 md:p-12 text-white overflow-hidden relative"
+            whileHover={{ scale: 1.01 }}
+          >
+            <motion.div
+              className="absolute top-0 right-0 w-64 h-64 bg-[#FFD700]/10 rounded-full blur-3xl"
+              animate={{
+                x: [0, 20, 0],
+                y: [0, -20, 0]
+              }}
+              transition={{
+                duration: 6,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+            />
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+              <div className="text-center md:text-left">
+                <h2 className="text-2xl md:text-3xl font-bold mb-2">¿Tienes algo que contar?</h2>
+                <p className="text-white/80 max-w-md">
+                  Usa nuestro Chat IA en BC Noticias para hacer preguntas y mantenerte informado.
+                </p>
+              </div>
+              <motion.a
+                href="http://localhost:3000/chat-ia"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-[#FFD700] text-gray-900 font-semibold rounded-xl shadow-lg"
+                whileHover={{ scale: 1.05, boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.2)" }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                </svg>
+                Ir al Chat IA
+              </motion.a>
+            </div>
+          </motion.div>
+        </motion.section>
+      </main>
+
+      <Footer />
+    </div>
   )
 }
